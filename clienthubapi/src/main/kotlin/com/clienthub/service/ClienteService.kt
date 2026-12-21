@@ -16,4 +16,13 @@ class ClienteService(private val repository: ClienteRepository) {
     fun listar(): List<Cliente> = repository.listar()
     fun buscarPorId(id: Int): Cliente? = repository.buscarPorId(id)
     fun remover(id: Int): Boolean = repository.remover(id)
+
+    fun atualizar(id: Int, nome: String, email: String, telefone: String): Boolean {
+    if (nome.isBlank() || email.isBlank() || telefone.isBlank()) return false
+    val cliente = repository.buscarPorId(id) ?: return false
+    cliente.nome = nome
+    cliente.email = email
+    cliente.telefone = telefone
+    return true
+    }
 }
