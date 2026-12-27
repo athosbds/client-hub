@@ -1,0 +1,20 @@
+FROM eclipse-temurin:21-jdk-alpine AS build
+
+WORKDIR /workspace
+COPY gradlew build.gradle.kts settings.gradle.kts ./
+COPY gradle ./gradle
+COPY src ./src
+
+RUN sed -i 's/\r$//' gradlew \
+    && chmod +x gradlew \
+    && ./gradlew --no-daemon bootJar \
+    && find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' -exec cp {} /workspace/parkpass.jar \;
+
+FROM eclipse-temurin:21-jre-alpine AS runtime
+
+WORKDIR /app
+ENV PORT=80
+COPY --from=build /workspace/parkpass.jar /app/parkpass.jar
+
+EXPOSE 80
+ENTRYPOINT ["sh", "-c", "exec java -Dserver.address=0.0.0.0 -Dserver.port=${PORT:-80} -jar /app/parkpass.jar"]
