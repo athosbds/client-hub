@@ -11,12 +11,15 @@ class PricingServiceTest {
 
     @Test fun zeroMinutesCostsZero() {
         assertEquals(BigDecimal("0.00"), pricing.calculate(entry, entry))
+        assertEquals(BigDecimal("3.00"), pricing.calculate(entry, entry.plusNanos(1)))
     }
 
     @Test fun startedHalfHoursAreRoundedUp() {
         assertEquals(BigDecimal("3.00"), pricing.calculate(entry, entry.plusMinutes(1)))
         assertEquals(BigDecimal("3.00"), pricing.calculate(entry, entry.plusMinutes(30)))
+        assertEquals(BigDecimal("6.00"), pricing.calculate(entry, entry.plusMinutes(30).plusNanos(1)))
         assertEquals(BigDecimal("6.00"), pricing.calculate(entry, entry.plusMinutes(60)))
+        assertEquals(BigDecimal("9.00"), pricing.calculate(entry, entry.plusMinutes(60).plusNanos(1)))
     }
 
     @Test fun oneHundredTwoMinutesCosts12() {

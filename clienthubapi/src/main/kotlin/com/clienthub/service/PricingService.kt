@@ -10,8 +10,13 @@ class PricingService {
     private val fractionPrice = BigDecimal("3.00")
 
     fun calculate(entryTime: LocalDateTime, at: LocalDateTime): BigDecimal {
-        val minutes = Duration.between(entryTime, at).toMinutes().coerceAtLeast(0)
-        val fractions = if (minutes == 0L) 0L else (minutes + 29) / 30
+        val duration = Duration.between(entryTime, at)
+        if (duration.isZero || duration.isNegative) return BigDecimal.ZERO.setScale(2)
+
+        val wholeMinutes = duration.toMinutes()
+        val wholeFractions = wholeMinutes / 30
+        val hasRemainder = wholeMinutes % 30 != 0L || !duration.minusMinutes(wholeMinutes).isZero
+        val fractions = wholeFractions + if (hasRemainder) 1 else 0
         return fractionPrice.multiply(BigDecimal.valueOf(fractions)).setScale(2)
     }
 }

@@ -28,7 +28,8 @@ class TicketControllerIntegrationTest {
         val identifier = Regex("\"identifier\":\"([^\"]+)\"").find(response)!!.groupValues[1]
         mockMvc.perform(get("/api/v1/tickets/$identifier/quote"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.dueAmount").value(0.0))
+            .andExpect(jsonPath("$.identifier").value(identifier))
+            .andExpect(jsonPath("$.plate").value("BRA2E19"))
     }
 
     @Test fun invalidPlateReturnsProblemDetails() {
