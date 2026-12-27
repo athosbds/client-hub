@@ -14,6 +14,7 @@ function App() {
   const [location, setLocation] = useState('Estacionamento Central')
   const [quote, setQuote] = useState<Quote | null>(null)
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null)
+  const [receiptReceivedAt, setReceiptReceivedAt] = useState<number | null>(null)
   const [exitResult, setExitResult] = useState<ExitValidation | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -24,7 +25,9 @@ function App() {
     return () => window.clearInterval(timer)
   }, [])
 
-  const secondsRemaining = receipt ? Math.max(0, Math.floor((new Date(receipt.paymentDeadline).getTime() - now) / 1000)) : 0
+  const secondsRemaining = receipt && receiptReceivedAt !== null
+    ? Math.max(0, receipt.secondsRemaining - Math.floor((now - receiptReceivedAt) / 1000))
+    : 0
 
   async function run<T>(action: () => Promise<T>, onSuccess: (value: T) => void) {
     setBusy(true)
@@ -57,9 +60,11 @@ function App() {
     if (!quote) return
     void run(async () => {
       const result = await parkingApi.pay(quote.identifier, method)
-      return { receipt: result, quote: await parkingApi.quote(result.identifier) }
-    }, ({ receipt: result, quote: updatedQuote }) => {
+      const receivedAt = Date.now()
+      return { receipt: result, quote: await parkingApi.quote(result.identifier), receivedAt }
+    }, ({ receipt: result, quote: updatedQuote, receivedAt }) => {
       setReceipt(result)
+      setReceiptReceivedAt(receivedAt)
       setQuote(updatedQuote)
       setStage('receipt')
     })
@@ -78,6 +83,7 @@ function App() {
     setStage('lookup')
     setQuote(null)
     setReceipt(null)
+    setReceiptReceivedAt(null)
     setExitResult(null)
     setError('')
   }
