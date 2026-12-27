@@ -8,7 +8,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 class WebConfig : WebMvcConfigurer {
     override fun addCorsMappings(registry: CorsRegistry) {
         registry.addMapping("/api/**")
-            .allowedOrigins("http://localhost:5173")
+            .allowedOrigins(
+                "http://localhost:5173",
+                "https://client-hub-clienthubapi.vercel.app"
+            )
             .allowedMethods("GET", "POST", "OPTIONS")
             .allowedHeaders("Content-Type", "Idempotency-Key")
     }

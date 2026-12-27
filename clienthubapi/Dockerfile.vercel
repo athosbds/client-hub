@@ -14,6 +14,7 @@ FROM eclipse-temurin:21-jre-alpine AS runtime
 
 WORKDIR /app
 ENV PORT=80
+ENV SPRING_PROFILES_ACTIVE=prod
 COPY --from=build /workspace/parkpass.jar /app/parkpass.jar
 
 EXPOSE 80

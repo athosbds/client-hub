@@ -81,6 +81,6 @@ O arquivo `vercel.json` define dois serviços no mesmo projeto: Vite serve o fro
 3. Faça o deploy conectado ao Git ou, pela CLI, rode `vercel link` e `vercel deploy --prod` na raiz do `clienthubapi`.
 4. Confira a URL pública. As páginas vão para o frontend; as requisições `/api/*` vão para o backend.
 
-O container lê `PORT` e, se a variável não existir, usa a porta 80. Localmente, sem `PORT`, o Spring Boot continua na porta 8081. Ele escuta em `0.0.0.0`. O CORS fica configurado para `http://localhost:5173` no desenvolvimento; frontend e backend no mesmo domínio não precisam dessa permissão em produção.
+O container lê `PORT` e, se a variável não existir, usa a porta 80. Localmente, sem `PORT`, o Spring Boot continua na porta 8081. Ele escuta em `0.0.0.0` e inicia com o perfil `prod`. O CORS permite `http://localhost:5173` e `https://client-hub-clienthubapi.vercel.app`.
 
 No Vercel, serviços sem tráfego escalam para zero (a documentação informa cerca de cinco minutos em produção e 30 segundos em preview). Como os tickets e pagamentos vivem somente em memória, ao encerrar ou substituir uma instância esses dados desaparecem; instâncias simultâneas também mantêm listas separadas. Para dados duráveis e compartilhados, conecte um banco de dados gerenciado e migre os repositórios para persistência.
